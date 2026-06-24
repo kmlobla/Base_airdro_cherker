@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>فاحص حظ إيردروب Base</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Tajawal:wght@400;500;700;900&display=swap');
+
+  :root{
+    --bg: #0A0E18;
+    --surface: #131A2B;
+    --line: #2A3450;
+    --text: #EDEFF5;
+    --muted: #8A93AC;
+    --blue: #0052FF;
+    --blue-soft: #4D7FFF;
+    --mint: #00D9A6;
+    --amber: #FFB020;
+    --coral: #FF5C72;
+  }
+
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; height:100%; }
+  body{
+    background: radial-gradient(circle at 50% -10%, #16204A 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    direction: rtl;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 18px;
+  }
+
+  .phone{
+    width: 100%;
+    max-width: 380px;
+    min-height: 640px;
+    background: linear-gradient(180deg, var(--surface), #0E1422);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 30px 60px -25px rgba(0,82,255,0.35);
+    overflow: hidden;
+    position: relative;
+    display:flex;
+    flex-direction: column;
+  }
+
+  .screen{
+    flex:1;
+    display:flex;
+    flex-direction: column;
+    padding: 30px 22px;
+  }
+
+  /* ---------- HOME SCREEN ---------- */
+  #home{ justify-content:center; align-items:center; text-align:center; }
+
+  .logo-mark{
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    background: linear-gradient(140deg, var(--blue), var(--blue-soft));
+    display:flex; align-items:center; justify-content:center;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 22px;
+    color: white;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 24px -8px rgba(0,82,255,0.6);
+  }
+
+  #home h1{
+    font-size: 21px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    line-height: 1.4;
+  }
+  #home h1 span{ color: var(--blue-soft); }
+
+  #home p{
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 28px;
+    max-width: 290px;
+  }
+
+  .input-block{ width:100%; }
+
+  label{
+    display:block;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-align: right;
+  }
+
+  input[type=text]{
+    width: 100%;
+    background: #0A0E18;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 14px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    direction: ltr;
+    text-align: left;
+    outline: none;
+    margin-bottom: 14px;
+  }
+  input[type=text]:focus{ border-color: var(--blue-soft); }
+  input[type=text]::placeholder{ color: #4B5570; }
+
+  button{
+    width: 100%;
+    background: var(--blue);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: 'Tajawal', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: transform .12s ease, background .2s ease;
+  }
+  button:hover{ background: var(--blue-soft); }
+  button:active{ transform: scale(0.97); }
+  button:disabled{ background: #2A3450; cursor: not-allowed; }
+
+  .err-msg{
+    color: var(--coral);
+    font-size: 12px;
+    margin-top: -4px;
+    margin-bottom: 12px;
+    min-height: 14px;
+    text-align: right;
+  }
+
+  .home-footnote{
+    margin-top: 22px;
+    font-size: 10.5px;
+    color: #4B5570;
+    line-height: 1.7;
+  }
+
+  /* ---------- RESULT SCREEN ---------- */
+  #resultScreen{ display:none; }
+
+  .back-btn{
+    align-self: flex-start;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    width: auto;
+    padding: 6px 0;
+    margin-bottom: 18px;
+    cursor: pointer;
+    direction: ltr;
+  }
+  .back-btn:hover{ color: var(--text); background:none; }
+
+  .result-body{
+    flex:1;
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+
+  .result-eyebrow{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    direction: ltr;
+    margin-bottom: 18px;
+  }
+
+  .ring-wrap{ position: relative; width: 190px; height: 190px; margin-bottom: 22px; }
+  .ring-wrap svg{ transform: rotate(-90deg); }
+  .ring-bg{ fill:none; stroke:#1E2740; stroke-width: 14; }
+  .ring-fg{ fill:none; stroke-width: 14; stroke-linecap: round; transition: stroke-dashoffset 1s ease, stroke 0.3s ease; }
+  .ring-center{
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  .ring-score{
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 42px;
+    direction: ltr;
+    line-height: 1;
+  }
+  .ring-score small{ font-size: 18px; opacity:.6; }
+  .ring-tier{ font-size: 12.5px; font-weight: 700; margin-top: 6px; }
+
+  .token-card{
+    width: 100%;
+    background: #0A0E18;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 6px;
+  }
+  .token-lbl{ font-size: 11.5px; color: var(--muted); margin-bottom: 8px; }
+  .token-amount{
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 800;
+    font-size: 24px;
+    direction: ltr;
+    color: var(--mint);
+  }
+  .token-amount span{ font-size: 13px; color: var(--muted); font-weight: 500; margin-right: 4px;}
+
+  .sim-flag{
+    display:inline-block;
+    margin-top: 10px;
+    background: rgba(255,176,32,0.1);
+    border: 1px solid rgba(255,176,32,0.35);
+    color: var(--amber);
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 20px;
+  }
+
+  .result-footnote{
+    font-size: 10px;
+    color: #4B5570;
+    line-height: 1.7;
+    margin-top: 18px;
+    padding: 0 6px;
+  }
+
+  /* ---------- LOADING / ERROR ---------- */
+  .loading-wrap, .error-wrap{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:14px;
+  }
+  .spinner{
+    width: 30px; height:30px;
+    border-radius: 50%;
+    border: 3px solid var(--line);
+    border-top-color: var(--blue-soft);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .loading-wrap p, .error-wrap p{ color: var(--muted); font-size: 13px; max-width: 260px; line-height:1.7; }
+  .error-wrap button{ margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+  <!-- HOME SCREEN -->
+  <div class="screen" id="home">
+    <div class="logo-mark">B</div>
+    <h1>فاحص حظ <span>إيردروب Base</span></h1>
+    <p>ضع عنوان محفظتك وسنحلّل تفاعلها مع شبكة Base.</p>
+
+    <div class="input-block">
+      <label>عنوان المحفظة</label>
+      <input type="text" id="addrInput" placeholder="0x..." maxlength="42" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <div class="err-msg" id="errMsg"></div>
+      <button id="checkBtn">فحص المحفظة</button>
+    </div>
+
+    <div class="home-footnote">لا يوجد إيردروب رسمي مؤكد من Base/Coinbase حتى الآن. هذه أداة تقديرية غير رسمية فقط.</div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="screen" id="resultScreen">
+    <button class="back-btn" id="backBtn">← back</button>
+
+    <!-- loading state -->
+    <div class="loading-wrap" id="loadingState" style="display:none;">
+      <div class="spinner"></div>
+      <p>جاري تحليل نشاط المحفظة على شبكة Base...</p>
+    </div>
+
+    <!-- error state -->
+    <div class="error-wrap" id="errorState" style="display:none;">
+      <p id="errorText">تعذّر جلب البيانات.</p>
+      <button id="retryBtn" style="width:auto;padding:10px 22px;">حاول مرة أخرى</button>
+    </div>
+
+    <!-- success state -->
+    <div class="result-body" id="successState" style="display:none;">
+      <div class="result-eyebrow">BASE NETWORK ACTIVITY</div>
+
+      <div class="ring-wrap">
+        <svg width="190" height="190" viewBox="0 0 190 190">
+          <circle class="ring-bg" cx="95" cy="95" r="80"></circle>
+          <circle class="ring-fg" id="ringFg" cx="95" cy="95" r="80"
+            stroke-dasharray="502.4" stroke-dashoffset="502.4"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-score" id="scoreNum">0<small>%</small></div>
+          <div class="ring-tier" id="scoreTier"></div>
+        </div>
+      </div>
+
+      <div class="token-card">
+        <div class="token-lbl">عدد التوكنات المحتمل (محاكاة افتراضية)</div>
+        <div class="token-amount" id="tokenAmount">– <span>BASE</span></div>
+        <div class="sim-flag">رقم افتراضي وهمي بالكامل</div>
+      </div>
+
+      <div class="result-footnote">مبني على نشاطك الحقيقي على Base + فرضيات توكنوميكس وهمية (لا توكن حقيقي بهذا الاسم موجود). ليس نصيحة مالية ولا وعدًا بأي مكافآت.</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const addrInput = document.getElementById('addrInput');
+const checkBtn = document.getElementById('checkBtn');
+const errMsg = document.getElementById('errMsg');
+const home = document.getElementById('home');
+const resultScreen = document.getElementById('resultScreen');
+const backBtn = document.getElementById('backBtn');
+const retryBtn = document.getElementById('retryBtn');
+
+const loadingState = document.getElementById('loadingState');
+const errorState = document.getElementById('errorState');
+const successState = document.getElementById('successState');
+const errorText = document.getElementById('errorText');
+
+const API = 'https://base.blockscout.com/api/v2/addresses/';
+const RING_CIRC = 2 * Math.PI * 80; // ~502.4
+
+function isValidAddress(a){
+  return /^0x[a-fA-F0-9]{40}$/.test(a.trim());
+}
+function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function logScore(value, capAt){
+  if(value <= 0) return 0;
+  return clamp(Math.log10(value + 1) / Math.log10(capAt + 1) * 100, 0, 100);
+}
+function tierLabel(score){
+  if(score < 20) return ['ضعيف', '--coral'];
+  if(score < 45) return ['متوسط', '--amber'];
+  if(score < 70) return ['جيد', '--mint'];
+  return ['قوي', '--blue-soft'];
+}
+function fmtTokens(n){
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(Math.round(n));
+}
+
+// Purely illustrative simulation — hypothetical tokenomics, NOT real / NOT announced.
+function runSimulation(score){
+  const minAlloc = 8;
+  const maxAlloc = 2400;
+  const curve = Math.pow(score / 100, 1.6);
+  const mid = minAlloc + (maxAlloc - minAlloc) * curve;
+  return { low: mid * 0.55, high: mid * 1.85 };
+}
+
+async function fetchJSON(url){
+  const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+  if(!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function showScreen(name){
+  home.style.display = (name === 'home') ? 'flex' : 'none';
+  resultScreen.style.display = (name === 'result') ? 'flex' : 'none';
+}
+function showResultState(state){
+  loadingState.style.display = (state === 'loading') ? 'flex' : 'none';
+  errorState.style.display = (state === 'error') ? 'flex' : 'none';
+  successState.style.display = (state === 'success') ? 'flex' : 'none';
+}
+
+async function checkWallet(){
+  const addr = addrInput.value.trim();
+  errMsg.textContent = '';
+  if(!isValidAddress(addr)){
+    errMsg.textContent = 'عنوان غير صالح — يجب أن يبدأ بـ 0x ويتكوّن من 42 حرفًا.';
+    return;
+  }
+
+  showScreen('result');
+  showResultState('loading');
+
+  try{
+    const [info, counters] = await Promise.all([
+      fetchJSON(API + addr),
+      fetchJSON(API + addr + '/counters')
+    ]);
+
+    const txCount = Number(counters.transactions_count ?? info.transaction_count ?? info.transactions_count ?? 0);
+    const tokenTransfers = Number(counters.token_transfers_count ?? 0);
+    const gasUsed = Number(counters.gas_usage_count ?? 0);
+    const balanceETH = Number(info.coin_balance ?? 0) / 1e18;
+
+    const txScore = logScore(txCount, 400);
+    const tokenScore = logScore(tokenTransfers, 250);
+    const gasScore = logScore(gasUsed, 30000000);
+    const balScore = clamp((balanceETH / 0.03) * 100, 0, 100);
+
+    const final = clamp(
+      txScore * 0.35 + tokenScore * 0.25 + gasScore * 0.20 + balScore * 0.20,
+      0, 100
+    );
+
+    document.getElementById('scoreNum').innerHTML = Math.round(final) + '<small>%</small>';
+    const [label, colorVar] = tierLabel(final);
+    const tierEl = document.getElementById('scoreTier');
+    tierEl.textContent = label;
+    const resolvedColor = getComputedStyle(document.documentElement).getPropertyValue(colorVar).trim() || '#4D7FFF';
+    tierEl.style.color = resolvedColor;
+
+    const ring = document.getElementById('ringFg');
+    ring.style.stroke = resolvedColor;
+    const offset = RING_CIRC * (1 - final/100);
+    requestAnimationFrame(() => { ring.style.strokeDashoffset = offset; });
+
+    const sim = runSimulation(final);
+    document.getElementById('tokenAmount').innerHTML =
+      fmtTokens(sim.low) + ' – ' + fmtTokens(sim.high) + ' <span>BASE</span>';
+
+    showResultState('success');
+
+  }catch(err){
+    console.error(err);
+    errorText.textContent = 'تعذّر جلب البيانات. قد لا تملك هذه المحفظة نشاطًا على Base، أو حدثت مشكلة في الاتصال.';
+    showResultState('error');
+  }
+}
+
+checkBtn.addEventListener('click', checkWallet);
+addrInput.addEventListener('keydown', (e) => { if(e.key === 'Enter') checkWallet(); });
+backBtn.addEventListener('click', () => showScreen('home'));
+retryBtn.addEventListener('click', checkWallet);
+</script>
+</body>
+</html>
